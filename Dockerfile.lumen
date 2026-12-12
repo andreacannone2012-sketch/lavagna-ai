@@ -17,8 +17,7 @@ WORKDIR /app/lumen
 COPY lumen/pyproject.toml ./pyproject.toml
 COPY lumen/ ./
 COPY lumen-overlay/ /app/lumen-overlay/
-ENV PYTHONPATH=/app/lumen-overlay:/app/lumen \\
-    LUMEN_ROOT=/app/lumen
+ENV PYTHONPATH=/app/lumen-overlay:/app/lumen LUMEN_ROOT=/app/lumen
 
 RUN pip install --no-cache-dir ".[pdf,edge]"
 
