@@ -1,0 +1,31 @@
+services:
+  lumen-learn:
+    build:
+      context: .
+      dockerfile: Dockerfile.lumen
+    image: lavagna-lumen-learn:local
+    container_name: lumen-learn
+    restart: unless-stopped
+    ports:
+      # Accessibile dalla LAN/VPN del NAS; non pubblicare questo servizio su Internet.
+      - "8431:8000"
+    environment:
+      LUMEN_OUTPUT_ROOT: /data/output
+      LUMEN_COURSES_ROOT: /data/courses
+      TTS_ENGINE: ${TTS_ENGINE:-silent}
+      TZ: Europe/Rome
+    volumes:
+      - lumen_data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/capabilities', timeout=5)"
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 45s
+
+volumes:
+  lumen_data:
