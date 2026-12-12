@@ -5,8 +5,9 @@ import os
 import re
 from typing import Any
 
-_LANGUAGE_RULE = """\
+_LANGUAGE_RULE = f"""\
 LINGUA DI PRODUZIONE — REGOLA PRIORITARIA PER VIRGOLA
+IMPOSTAZIONE ATTIVA: {LANGUAGE}
 - Non generare mai cinese, salvo che il materiale sorgente sia esplicitamente in cinese.
 - LUMEN_LANGUAGE=it: scrivi in italiano; conserva i termini tecnici inglesi e spiegali alla prima occorrenza.
 - LUMEN_LANGUAGE=en: scrivi in inglese.
