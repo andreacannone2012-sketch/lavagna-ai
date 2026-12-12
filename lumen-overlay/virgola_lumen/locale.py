@@ -55,6 +55,30 @@ def install() -> None:
     from src.content import exercise_generator as exercises
     for name in ("EXERCISE_SYSTEM", "GRADE_SYSTEM"):
         _patch_string(exercises, name)
+    # Localize labels embedded in the digest sent to the exercise generator.
+    original_digest = exercises._session_digest
+    def _localized_digest(script):
+        value = original_digest(script)
+        for old, new in (
+            ("课题：", "Argomento: "), ("目标：", "Obiettivo: "),
+            ("段：", "Passaggio: "), ("讲解：", "Spiegazione: "),
+            ("板书：", "Lavagna: "),
+        ):
+            value = value.replace(old, new)
+        return value
+    exercises._session_digest = _localized_digest
+
+    original_grade = exercises.grade_fill_blank
+    async def _localized_grade(*args, **kwargs):
+        correct, feedback = await original_grade(*args, **kwargs)
+        for old, new in (
+            ("还没有填写答案。", "Inserisci una risposta."),
+            ("正确。", "Corretto."),
+            ("标准答案：", "Risposta corretta: "),
+        ):
+            feedback = feedback.replace(old, new)
+        return correct, feedback
+    exercises.grade_fill_blank = _localized_grade
 
     from src.runtime import tutor
     for name in ("TUTOR_SYSTEM", "DETOUR_SYSTEM"):
@@ -86,6 +110,12 @@ def install() -> None:
     _patch_string(media_quota, "QUOTA_SYSTEM")
     from src.content import qa
     _patch_string(qa, "JUDGE_SYSTEM")
+    qa.POINTING = re.compile(
+        r"(guarda|osserva|nota|cerchia|questa riga|questa figura|a destra|a sinistra|"
+        r"lavagna|questo passaggio|qui|sopra|sotto|look at|notice|circle|this line|"
+        r"this figure|right side|left side|board|above|below)",
+        re.IGNORECASE,
+    )
     from src.content import widget_check
     _patch_string(widget_check, "VISION_REVIEW_SYSTEM")
     from src.content import eval_contract
@@ -97,6 +127,44 @@ def install() -> None:
         "standard": "Ritmo standard",
         "fast": "Ripasso rapido",
     }
+    original_decide_level = adaptive.decide_level
+    def _localized_decide_level(*args, **kwargs):
+        entry = original_decide_level(*args, **kwargs)
+        reason = entry.reason
+        for old, new in (
+            ("你选择的档位", "Livello scelto da te"),
+            ("先修诊断", "Diagnosi dei prerequisiti"),
+            ("先修掌握度", "Padronanza dei prerequisiti"),
+            ("本节理解", "Comprensione della lezione"),
+            ("先补一下再讲", "ripassiamo prima i prerequisiti"),
+            ("按教案讲", "seguiamo il percorso completo"),
+            ("可以快进", "puoi procedere più rapidamente"),
+            ("先做几道小题", "iniziamo con alcune domande"),
+            ("做一道核心题确认", "verifichiamo con una domanda chiave"),
+        ):
+            reason = reason.replace(old, new)
+        entry.reason = reason
+        return entry
+    adaptive.decide_level = _localized_decide_level
+
+    from src.content import teaching_policy
+    original_teaching_decision = teaching_policy.decide_misconception_action
+    def _localized_teaching_decision(*args, **kwargs):
+        decision = original_teaching_decision(*args, **kwargs)
+        reason = decision.reason
+        for old, new in (
+            ("补救时间预算已用完，先放一放", "Il tempo per il recupero è terminato: riprenderemo questo punto più tardi."),
+            ("补救仍未通过，记入误区清单，课后复核", "Il concetto richiede ancora un ripasso: lo inseriamo nei punti da rivedere."),
+            ("学生自述没听懂：先澄清再答同一问", "Il passaggio non è chiaro: lo spiego di nuovo e poi riproviamo."),
+            ("未命中有标注的误区：先澄清学生的理解，再答一次", "Chiarisco il ragionamento e poi riproviamo."),
+            ("两轮未命中且无法定位误区，记入复核清单", "Non riesco ancora a individuare l'errore: lo segno per una revisione."),
+            ("针对误区定向重讲：", "Riprendiamo il concetto partendo dall'errore: "),
+            ("换一种讲法，并用平行题复核迁移", "Provo una spiegazione diversa e una domanda simile per verificare il trasferimento."),
+        ):
+            reason = reason.replace(old, new)
+        decision.reason = reason
+        return decision
+    teaching_policy.decide_misconception_action = _localized_teaching_decision
     from src.content import beats
     beats.BEAT_LABEL = {
         "hook": "Domanda iniziale", "analogy": "Analogia", "poe": "Prevedi il risultato",
