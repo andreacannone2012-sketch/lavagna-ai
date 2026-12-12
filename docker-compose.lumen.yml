@@ -14,6 +14,9 @@ services:
       LUMEN_COURSES_ROOT: /data/courses
       TTS_ENGINE: ${TTS_ENGINE:-silent}
       TZ: Europe/Rome
+      LUMEN_LANGUAGE: ${LUMEN_LANGUAGE:-auto}
+      TTS_VOICE_IT: ${TTS_VOICE_IT:-it-IT-ElsaNeural}
+      TTS_VOICE_EN: ${TTS_VOICE_EN:-en-US-AriaNeural}
     volumes:
       - lumen_data:/data
     healthcheck:
