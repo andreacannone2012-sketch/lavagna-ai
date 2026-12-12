@@ -16,6 +16,9 @@ WORKDIR /app/lumen
 # the checkout did not initialize it; do not silently ship an empty engine.
 COPY lumen/pyproject.toml ./pyproject.toml
 COPY lumen/ ./
+COPY lumen-overlay/ /app/lumen-overlay/
+ENV PYTHONPATH=/app/lumen-overlay:/app/lumen \\
+    LUMEN_ROOT=/app/lumen
 
 RUN pip install --no-cache-dir ".[pdf,edge]"
 
@@ -24,4 +27,4 @@ RUN mkdir -p /data/output /data/courses
 EXPOSE 8000
 VOLUME ["/data"]
 
-CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "virgola_lumen.bootstrap"]
