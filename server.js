@@ -1,4 +1,5 @@
 const http=require('http'),fs=require('fs'),path=require('path');
+const {buildLessonPrompt,validateLessonRequest}=require('./lesson-protocol');
 const {GEMINI_API_KEY:GK,GROQ_API_KEY:QK,GEMINI_MODEL='gemini-3.8-flash,gemini-3.5-flash-lite',GROQ_MODEL='openai/gpt-oss-120b',PORT=3000}=process.env;
 const R=p=>path.join(__dirname,p);
 const MAP={'/':'public/index.html','/vendor/react.js':'node_modules/react/umd/react.production.min.js','/vendor/react-dom.js':'node_modules/react-dom/umd/react-dom.production.min.js','/vendor/htm.js':'node_modules/htm/dist/htm.umd.js'};
@@ -127,12 +128,7 @@ const MODI={
   esercizio:'proponi UN esercizio adatto al livello e svolgilo passo passo con text/box/hl, spiegando a voce ogni scelta; chiudi con un hl col risultato.',
   riassunto:'fai un riassunto: un solo blocco list con i 4-6 concetti chiave (max 70 caratteri l uno) e una frase a voce di ripasso; niente nuovi concetti.'
 };
-function promptLezione(b){
-  const {q:text,image,ctx,append,modo}=b;
-  return (ctx?'Argomento precedente: '+ctx+'\n':'')
-    +(append?'Stai AGGIUNGENDO passi a una lezione gia in corso: 2-4 passi, SENZA blocco title e SENZA map, '+(MODI[modo]||'spiega in modo piu semplice partendo da un esempio concreto.')+'\n':'')
-    +(image?'Lo studente allega la foto di un esercizio: spiegane la risoluzione passo passo.\n':'')+'Richiesta: '+(text||'');
-}
+
 http.createServer(async(q,s)=>{
   try{
     const url=q.url.split('?')[0];
@@ -151,7 +147,7 @@ http.createServer(async(q,s)=>{
     }
     if(q.method==='POST'&&url==='/api/lesson-stream'){
       let b='';for await(const c of q){b+=c;if(b.length>8e6)throw Error('Immagine troppo grande')}
-      const body=JSON.parse(b),T0=Date.now(),p=promptLezione(body);
+      const body=validateLessonRequest(JSON.parse(b)),T0=Date.now(),p=buildLessonPrompt(body);
       log('Richiesta (flusso):',JSON.stringify((body.q||'').slice(0,60)),body.image?'foto '+Math.round(body.image.length/1024)+'KB':'',body.append?'aggiunta':'');
       s.writeHead(200,{'content-type':'application/x-ndjson; charset=utf-8','cache-control':'no-cache','x-accel-buffering':'no'});
       const invia=o=>s.write(JSON.stringify(o)+'\n');
@@ -190,9 +186,9 @@ http.createServer(async(q,s)=>{
     }
     if(q.method==='POST'&&url==='/api/lesson'){
       let b='';for await(const c of q){b+=c;if(b.length>8e6)throw Error('Immagine troppo grande')}
-      const body=JSON.parse(b),{image}=body,T0=Date.now();
+      const body=validateLessonRequest(JSON.parse(b)),{image}=body,T0=Date.now();
       log('Richiesta:',JSON.stringify((body.q||'').slice(0,60)),image?'foto '+Math.round(image.length/1024)+'KB':'');
-      const p=promptLezione(body);
+      const p=buildLessonPrompt(body);
       let out,err;
       for(const [name,f] of [['gemini',GK&&(()=>gemini(p,image))],['groq',QK&&!image&&(()=>groq(p))]].filter(x=>x[1])){
         let raw;
