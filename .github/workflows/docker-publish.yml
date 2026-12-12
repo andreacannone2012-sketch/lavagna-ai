@@ -16,6 +16,9 @@ jobs:
       - name: Checkout del codice
         uses: actions/checkout@v4
 
+      - name: Test del protocollo tutor
+        run: npm install --ignore-scripts --no-audit --no-fund && npm test
+
       - name: Nome immagine in minuscolo
         run: echo "IMAGE_NAME=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
