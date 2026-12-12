@@ -19,6 +19,8 @@ jobs:
           node-version: 22
       - name: Test del protocollo tutor
         run: npm install --ignore-scripts --no-audit --no-fund && npm test
+      - name: Verifica build Docker senza pubblicazione
+        run: docker build --tag lavagna-ai:pr-test .
 
   build-and-push:
     if: github.event_name != 'pull_request'
