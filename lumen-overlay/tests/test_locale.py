@@ -1,4 +1,4 @@
-from virgola_lumen.locale import _is_italian, _prompt
+from virgola_lumen.locale import LANGUAGE, _LANGUAGE_RULE, _is_italian, _prompt
 
 
 def test_language_detection_handles_italian_and_english():
@@ -11,3 +11,7 @@ def test_localized_prompt_overrides_chinese_language_instruction():
     assert "Non generare mai cinese" in prompt
     assert "scrivi nella lingua della lezione" in prompt
     assert "restituisci esclusivamente JSON" in prompt
+
+
+def test_active_language_setting_is_injected_into_prompt():
+    assert f"IMPOSTAZIONE ATTIVA: {LANGUAGE}" in _LANGUAGE_RULE
