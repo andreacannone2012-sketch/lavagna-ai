@@ -1,0 +1,27 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    LUMEN_OUTPUT_ROOT=/data/output \
+    LUMEN_COURSES_ROOT=/data/courses \
+    TTS_ENGINE=silent
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app/lumen
+
+# The source is pinned as a Git submodule. The build intentionally fails if
+# the checkout did not initialize it; do not silently ship an empty engine.
+COPY lumen/pyproject.toml ./pyproject.toml
+COPY lumen/ ./
+
+RUN pip install --no-cache-dir ".[pdf,edge]"
+
+RUN mkdir -p /data/output /data/courses
+
+EXPOSE 8000
+VOLUME ["/data"]
+
+CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000"]
