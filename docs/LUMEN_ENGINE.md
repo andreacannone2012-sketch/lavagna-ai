@@ -35,13 +35,18 @@ Lumen Learn upstream non implementa autenticazione utente completa: il cookie `l
 
 Il motore upstream è stato importato senza modificare il repository dell'autore. La sua logica didattica è il punto di partenza, non ancora una build pronta per gli studenti italiani.
 
-Adattamenti obbligatori prima dell'uso reale:
-1. localizzare in italiano i prompt di pianificazione, sintesi, tutor live, domande, feedback e fallback;
-2. supportare lezioni italiane, inglesi e miste senza prompt che impongano cinese;
-3. aggiungere voce italiana e gestione della lingua per segmento. Upstream Edge TTS distingue attualmente cinese/inglese, non italiano;
-4. verificare font, matematica, Mermaid, widget e figure sulla lavagna Compose;
-5. rendere stabile l'identità studente tra app e WebSocket e definire una strategia di autenticazione privata;
-6. testare ingest PDF su libri reali preservando il renderer PDF nativo di Virgola.
+Overlay iniziale già aggiunto in `lumen-overlay/virgola_lumen/locale.py`:
+- applica una regola linguistica prioritaria ai prompt di pianificazione, sintesi, tutor, quiz, feedback e widget;
+- riconosce le lezioni italiane e inglesi e mantiene i termini originali nelle lezioni miste;
+- aggiunge una voce Edge TTS italiana (`it-IT-ElsaNeural`) e una inglese (`en-US-AriaNeural`), selezionate in base al testo;
+- sostituisce le etichette dei livelli e dei beat e localizza la lettura delle formule.
+
+Verifiche ancora obbligatorie prima dell'uso reale:
+1. test end-to-end con lezioni italiane, inglesi e miste: il wrapper non sostituisce una revisione qualitativa dei prompt;
+2. verificare font, matematica, Mermaid, widget e figure sulla lavagna Compose;
+3. rendere stabile l'identità studente tra app e WebSocket e definire una strategia di autenticazione privata;
+4. testare ingest PDF su libri reali preservando il renderer PDF nativo di Virgola;
+5. verificare Edge TTS e la sincronizzazione dei sottotitoli. Il TTS resta `silent` per default; Edge richiede Internet in uscita.
 
 Non utilizzare ancora questo container come servizio definitivo per Virgola: il profilo di lingua e il client Android end-to-end non sono completi.
 
