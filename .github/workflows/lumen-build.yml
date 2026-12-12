@@ -60,3 +60,17 @@ jobs:
 
       - name: Build Docker image without publishing
         run: docker build -f Dockerfile.lumen -t lavagna-lumen-learn:ci .
+
+      - name: Smoke test server container
+        run: |
+          docker run -d --name lumen-smoke -p 127.0.0.1:18431:8000 lavagna-lumen-learn:ci
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18431/api/v1/capabilities; then
+              docker rm -f lumen-smoke
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs lumen-smoke
+          docker rm -f lumen-smoke
+          exit 1
