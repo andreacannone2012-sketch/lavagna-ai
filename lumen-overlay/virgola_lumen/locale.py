@@ -5,6 +5,8 @@ import os
 import re
 from typing import Any
 
+LANGUAGE = (os.getenv("LUMEN_LANGUAGE", "auto") or "auto").strip().lower()
+
 _LANGUAGE_RULE = f"""\
 LINGUA DI PRODUZIONE — REGOLA PRIORITARIA PER VIRGOLA
 IMPOSTAZIONE ATTIVA: {LANGUAGE}
