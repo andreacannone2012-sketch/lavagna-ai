@@ -9,6 +9,7 @@ on:
       - "docs/LUMEN_ENGINE.md"
       - ".github/workflows/lumen-build.yml"
       - "lumen"
+      - "lumen-overlay/**"
   push:
     branches:
       - main
