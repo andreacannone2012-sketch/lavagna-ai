@@ -21,10 +21,10 @@ IMPOSTAZIONE ATTIVA: {LANGUAGE}
 
 def _prompt(value: str) -> str:
     for old, new in (
-        ("用中文", "scrivi nella lingua della lezione"),
         ("所有标注用中文", "tutte le etichette nella lingua della lezione"),
         ("中文标注", "etichette nella lingua della lezione"),
         ("中文短语", "brevi frasi nella lingua della lezione"),
+        ("用中文", "scrivi nella lingua della lezione"),
         ("中文", "lingua della lezione"),
         ("汉字", "parole"),
         ("只输出 JSON", "restituisci esclusivamente JSON"),
@@ -61,7 +61,7 @@ def install() -> None:
         value = original_digest(script)
         for old, new in (
             ("课题：", "Argomento: "), ("目标：", "Obiettivo: "),
-            ("段：", "Passaggio: "), ("讲解：", "Spiegazione: "),
+            ("--- 第 ", "--- Passaggio "), ("段：", ""), ("讲解：", "Spiegazione: "),
             ("板书：", "Lavagna: "),
         ):
             value = value.replace(old, new)
@@ -154,7 +154,7 @@ def install() -> None:
         reason = decision.reason
         for old, new in (
             ("补救时间预算已用完，先放一放", "Il tempo per il recupero è terminato: riprenderemo questo punto più tardi."),
-            ("补救仍未通过，记入误区清单，课后复核", "Il concetto richiede ancora un ripasso: lo inseriamo nei punti da rivedere."),
+            ("层补救仍未通过，记入误区清单，课后复核", " livelli di recupero non sono bastati: lo inseriamo nei punti da rivedere."),
             ("学生自述没听懂：先澄清再答同一问", "Il passaggio non è chiaro: lo spiego di nuovo e poi riproviamo."),
             ("未命中有标注的误区：先澄清学生的理解，再答一次", "Chiarisco il ragionamento e poi riproviamo."),
             ("两轮未命中且无法定位误区，记入复核清单", "Non riesco ancora a individuare l'errore: lo segno per una revisione."),
