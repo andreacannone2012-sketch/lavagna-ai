@@ -19,7 +19,16 @@ COPY lumen/ ./
 COPY lumen-overlay/ /app/lumen-overlay/
 ENV PYTHONPATH=/app/lumen-overlay:/app/lumen LUMEN_ROOT=/app/lumen
 
-RUN pip install --no-cache-dir ".[pdf,edge]"
+RUN pip install --no-cache-dir \
+    "fastapi>=0.110" \
+    "uvicorn[standard]>=0.29" \
+    "pydantic>=2.6" \
+    "openai>=1.30" \
+    "json-repair>=0.30" \
+    "httpx>=0.27" \
+    "python-multipart>=0.0.9" \
+    "pymupdf>=1.24" \
+    "edge-tts>=6.1"
 
 RUN mkdir -p /data/output /data/courses
 
