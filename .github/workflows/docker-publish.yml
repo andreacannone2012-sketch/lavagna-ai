@@ -19,7 +19,9 @@ jobs:
           node-version: 22
       - name: Test del protocollo tutor
         run: npm install --ignore-scripts --no-audit --no-fund && npm test
-      - name: Verifica sintassi Node.js\n        run: node --check server.js && node --check lesson-protocol.js\n      - name: Verifica build Docker senza pubblicazione
+      - name: Verifica sintassi Node.js
+        run: node --check server.js && node --check lesson-protocol.js
+      - name: Verifica build Docker senza pubblicazione
         run: docker build --tag lavagna-ai:pr-test .
 
   build-and-push:
