@@ -42,6 +42,7 @@ test('costruisce un prompt contestuale senza perdere la richiesta corrente', () 
 
 test('valida domanda e formato immagine', () => {
   assert.equal(validateLessonRequest({ q: '  Ciao  ', modo: 'ESAME' }).q, 'Ciao');
-  assert.throws(() => validateLessonRequest({ q: '   ' }), /Inserisci una domanda/);\n  assert.throws(() => validateLessonRequest({ q: '', image: 'data:text/plain;base64,abc' }), /Formato immagine/);
+  assert.throws(() => validateLessonRequest({ q: '   ' }), /Inserisci una domanda/);
+  assert.throws(() => validateLessonRequest({ q: '', image: 'data:text/plain;base64,abc' }), /Formato immagine/);
   assert.equal(validateLessonRequest({ q: 'x'.repeat(LIMITS.question + 1) }).q.length, LIMITS.question);
 });
