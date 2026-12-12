@@ -114,6 +114,10 @@ def install() -> None:
     _install_italian_speech()
 
 def _is_italian(text: str) -> bool:
+    if LANGUAGE == "it":
+        return True
+    if LANGUAGE == "en":
+        return False
     words = re.findall(r"[a-zàèéìòù']+", text.lower())
     italian = {"il", "lo", "la", "gli", "le", "di", "che", "per", "con", "una", "un", "del",
                "della", "sono", "come", "questo", "questa", "quindi", "perché", "non", "nel", "alla"}
