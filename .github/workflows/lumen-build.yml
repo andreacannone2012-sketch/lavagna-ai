@@ -49,9 +49,11 @@ jobs:
         working-directory: lumen
         run: python -m pip install --upgrade pip && pip install -e ".[dev,pdf,edge]"
 
-      - name: Run Lumen test suite
+      - name: Run Lumen and Virgola overlay tests
         working-directory: lumen
-        run: pytest -q
+        env:
+          PYTHONPATH: ../lumen-overlay
+        run: pytest -q tests ../lumen-overlay/tests
 
       - name: Build Docker image without publishing
         run: docker build -f Dockerfile.lumen -t lavagna-lumen-learn:ci .
