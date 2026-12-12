@@ -49,7 +49,7 @@ function buildLessonPrompt(body = {}) {
         history.map((m) => m.role + ': ' + m.content).join('\n')
       : '',
     append
-      ? 'CONTINUAZIONE: aggiungi 2-4 passi nuovi alla lavagna. Non ripetere il titolo né la spiegazione già presente. Rispondi alla nuova richiesta tenendo conto della conversazione.'
+      ? 'CONTINUAZIONE: aggiungi 2-4 passi nuovi alla lavagna. Non includere blocchi title o map e non ripetere la spiegazione già presente. Rispondi alla nuova richiesta tenendo conto della conversazione.'
       : 'NUOVA SPIEGAZIONE: costruisci una spiegazione completa e progressiva adatta alla domanda.',
     image ? 'IMMAGINE ALLEGATA: osserva l’immagine e riferisciti ai dettagli effettivamente visibili. Se non è leggibile, dichiaralo e chiedi una foto migliore; non inventare dati.' : '',
     'RICHIESTA ATTUALE\n' + (q || (image ? 'Aiutami a capire e risolvere ciò che si vede nella foto.' : 'Spiega l’argomento.')),
@@ -62,7 +62,8 @@ function validateLessonRequest(body = {}) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new Error('Il corpo della richiesta deve essere un oggetto JSON');
   }
-  if (typeof body.q !== 'string' && !body.image) {
+  const question = cleanText(body.q, LIMITS.question);
+  if (!question && !body.image) {
     throw new Error('Inserisci una domanda o allega un’immagine');
   }
   if (body.image != null) {
@@ -73,7 +74,7 @@ function validateLessonRequest(body = {}) {
   }
   return {
     ...body,
-    q: cleanText(body.q, LIMITS.question),
+    q: question,
     ctx: cleanText(body.ctx, LIMITS.context),
     modo: normalizeMode(body.modo),
     history: normalizeHistory(body.history),
